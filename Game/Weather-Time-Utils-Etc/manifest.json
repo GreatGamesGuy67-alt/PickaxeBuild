@@ -1,0 +1,18 @@
+{
+  "name": "PickaxeBuild Core Utils, Blocks, ChunkGen & Player Manifest",
+  "version": "1.0.0",
+  "basePath": "Weather-Time-Utils-Etc/",
+  "data": [
+    "Weather-Time-Utils-Etc/blocks.json"
+  ],
+  "blocksManifest": "Weather-Time-Utils-Etc/blocks.json",
+  "scripts": [
+    "Weather-Time-Utils-Etc/ChunkGen.js",
+    "Weather-Time-Utils-Etc/player.js"
+  ],
+  "files": {
+    "blocks": "Weather-Time-Utils-Etc/blocks.json",
+    "chunkGen": "Weather-Time-Utils-Etc/ChunkGen.js",
+    "player": "Weather-Time-Utils-Etc/player.js"
+  }
+}
