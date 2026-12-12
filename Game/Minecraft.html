@@ -41,7 +41,7 @@
 
     /* ================= LOADING SCREEN ================= */
     #loading-screen {
-      background-color: #ef323d; /* Classic Mojang/Minecraft red */
+      background-color: #ef323d;
     }
 
     .loading-logo {
@@ -159,59 +159,30 @@
       font-size: 0.9rem;
     }
 
-    .mc-btn-accent {
-      background-color: #3c8527;
-      box-shadow: inset 3px 3px 0 #6cc349, inset -3px -3px 0 #2a641c;
-      text-shadow: 2px 2px 0 #1b3f11;
-    }
-
-    .mc-btn-accent:hover {
-      background-color: #4aa331;
-      box-shadow: inset 3px 3px 0 #80dc5b, inset -3px -3px 0 #2f721f;
-    }
-
     .mc-btn-danger {
-      background-color: #8f2d2d;
-      box-shadow: inset 3px 3px 0 #c75454, inset -3px -3px 0 #5e1b1b;
-      text-shadow: 2px 2px 0 #3a0f0f;
+      background-color: #8f3232;
+      box-shadow: inset 3px 3px 0 #c75b5b, inset -3px -3px 0 #591c1c;
     }
 
     .mc-btn-danger:hover {
-      background-color: #b03838;
-      box-shadow: inset 3px 3px 0 #e06c6c, inset -3px -3px 0 #752222;
+      background-color: #b53838;
+      box-shadow: inset 3px 3px 0 #e07070, inset -3px -3px 0 #701e1e;
     }
 
-    /* Permission Status Bar */
-    .fs-banner {
-      margin-bottom: 20px;
-      padding: 10px 16px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 2px solid #777;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: min(440px, 90vw);
-      font-size: 0.85rem;
+    .mc-btn-success {
+      background-color: #3a7d3c;
+      box-shadow: inset 3px 3px 0 #62b865, inset -3px -3px 0 #224d24;
     }
 
-    .fs-status-dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      background: #ff4444;
-      border: 1px solid #000;
-      margin-right: 6px;
-    }
-
-    .fs-status-dot.granted {
-      background: #55ff55;
+    .mc-btn-success:hover {
+      background-color: #489c4b;
+      box-shadow: inset 3px 3px 0 #78d47b, inset -3px -3px 0 #2a612d;
     }
 
     /* Sub-Panels (New World / World List / Servers / Rename) */
     .panel {
       width: min(520px, 92vw);
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.85);
       border: 3px solid #555;
       padding: 24px;
       display: flex;
@@ -284,25 +255,106 @@
       margin-top: 8px;
     }
 
-    /* ================= IN-GAME VIEWPORT & HUD ================= */
+    /* ================= PERMISSION BAR & INITIAL POPUP ================= */
+    .permission-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.85);
+      border: 2px solid #666;
+      padding: 8px 14px;
+      z-index: 15;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #ffaa00;
+      border: 1px solid #000;
+    }
+
+    .status-dot.granted {
+      background: #55ff55;
+    }
+
+    .status-dot.denied {
+      background: #ff5555;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-box {
+      width: min(440px, 92vw);
+      background: #2b2b2b;
+      border: 4px solid #000000;
+      box-shadow: inset 3px 3px 0 #5a5a5a, inset -3px -3px 0 #181818;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .permission-agree-box {
+      background: #181818;
+      border: 2px solid #777;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #f0f0f0;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .permission-agree-box:hover {
+      border-color: #55ff55;
+      background: #1f2b1f;
+    }
+
+    .permission-agree-box ul {
+      margin-top: 6px;
+      padding-left: 20px;
+      color: #ffff55;
+    }
+
+    .permission-hint {
+      font-size: 0.78rem;
+      color: #bbbbbb;
+      text-align: center;
+    }
+
+    /* ================= THREE.JS VIEWPORT & HUD ================= */
     #game-container {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       z-index: 1;
-      background: linear-gradient(180deg, #78a7ff 0%, #c0d8ff 100%);
     }
 
     #hud-overlay {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 5;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px;
+      padding: 14px;
     }
 
     .hud-top-bar {
@@ -314,10 +366,10 @@
 
     .hud-badge {
       background: rgba(0, 0, 0, 0.55);
-      border: 2px solid #444;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      text-shadow: 2px 2px 0 #000;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      text-shadow: 1px 1px 0 #000;
     }
 
     .hud-top-actions {
@@ -326,27 +378,46 @@
       pointer-events: auto;
     }
 
-    /* Crosshair */
     .crosshair {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 24px;
-      color: rgba(255, 255, 255, 0.85);
-      text-shadow: 1px 1px 0 #000;
+      width: 18px;
+      height: 18px;
       pointer-events: none;
     }
 
-    /* Bottom Status Bars (Health & Hunger) + Hotbar */
-    .hud-bottom-wrapper {
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      mix-blend-mode: difference;
+    }
+
+    .crosshair::before {
+      top: 8px;
+      left: 0;
+      width: 18px;
+      height: 2px;
+    }
+
+    .crosshair::after {
+      top: 0;
+      left: 8px;
+      width: 2px;
+      height: 18px;
+    }
+
+    .hud-bottom-stack {
       align-self: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      width: min(460px, 94vw);
       margin-bottom: 6px;
+      width: min(440px, 94vw);
     }
 
     .status-bars-row {
@@ -360,72 +431,52 @@
     .stat-group {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      filter: drop-shadow(2px 2px 0px #000000);
     }
 
-    /* Pixel-Art Health Heart & Hunger Drumstick Icons */
-    .hud-icon {
+    .stat-icon {
       width: 18px;
       height: 18px;
       display: inline-block;
-      image-rendering: pixelated;
-      filter: drop-shadow(2px 2px 0px #000000);
     }
 
     .hotbar {
       width: 100%;
-      height: 52px;
-      background: rgba(20, 20, 20, 0.85);
-      border: 3px solid #373737;
-      box-shadow: inset 0 0 0 2px #111;
       display: grid;
       grid-template-columns: repeat(9, 1fr);
+      background: rgba(20, 20, 20, 0.82);
+      border: 3px solid #1a1a1a;
+      box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #000;
+      pointer-events: auto;
     }
 
     .hotbar-slot {
-      border-right: 2px solid #555;
+      aspect-ratio: 1 / 1;
+      border: 2px solid #4a4a4a;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
-      color: #aaa;
+      font-size: 0.65rem;
+      color: #ddd;
+      cursor: pointer;
+      position: relative;
+      text-align: center;
+      padding: 2px;
     }
 
-    .hotbar-slot:last-child {
-      border-right: none;
+    .hotbar-slot .slot-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.6rem;
+      color: #999;
     }
 
     .hotbar-slot.active {
       border: 3px solid #ffffff;
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-    }
-
-    /* ================= PERMISSION POP-UP MODAL ================= */
-    #permission-modal {
-      background: rgba(0, 0, 0, 0.85);
-      z-index: 50;
-    }
-
-    .grant-box {
-      background: #1a1a1a;
-      border: 2px solid #888;
-      padding: 16px;
-      color: #ffffff;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-
-    .grant-box:hover {
-      border-color: #55ff55;
-      background: #222b22;
-    }
-
-    .grant-box ul {
-      margin-top: 8px;
-      padding-left: 22px;
+      background: rgba(255, 255, 255, 0.16);
       color: #ffff55;
       font-weight: bold;
     }
@@ -433,13 +484,13 @@
 </head>
 <body>
 
-  <!-- 1. LOADING SCREEN (Used for Initial Boot & World Generation) -->
+  <!-- 1. LOADING SCREEN -->
   <div id="loading-screen" class="screen">
     <div id="loading-logo" class="loading-logo">PICKAXEBUILD</div>
     <div class="progress-container">
       <div id="progress-bar" class="progress-bar"></div>
     </div>
-    <div id="loading-status" class="loading-status">Loading PickaxeBuild...</div>
+    <div id="loading-status" class="loading-status">Loading UI & server list...</div>
   </div>
 
   <!-- 2. HOME SCREEN -->
@@ -447,18 +498,6 @@
     <div class="title-wrapper">
       <div class="game-title">PICKAXEBUILD</div>
       <div id="splash-text" onclick="pickRandomSplash()" title="Click for new splash text">Three.js r128 Edition!</div>
-    </div>
-
-    <!-- Permission Status Bar -->
-    <div class="fs-banner">
-      <div>
-        <span id="fs-dot" class="fs-status-dot"></span>
-        <span id="fs-status-text">File Editing: Not Granted</span>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="mc-btn mc-btn-sm" onclick="enterVRMode()" title="Trigger native Virtual Reality prompt">VR</button>
-        <button class="mc-btn mc-btn-sm" onclick="openPermissionModal()">Permissions</button>
-      </div>
     </div>
 
     <!-- Main 3 Buttons -->
@@ -506,21 +545,29 @@
         <button class="mc-btn" onclick="backToMain()">Back</button>
       </div>
     </div>
+
+    <!-- Permission Status Bar -->
+    <div class="permission-bar">
+      <span id="file-perm-dot" class="status-dot"></span>
+      <span id="file-perm-label">Permissions: Not Configured</span>
+      <button class="mc-btn mc-btn-sm" onclick="openPermissionModal()">Permissions</button>
+      <button class="mc-btn mc-btn-sm" onclick="requestNativeVRPermission()" title="Request Virtual Reality permission">VR</button>
+    </div>
   </div>
 
-  <!-- FIRST-TIME / ONLOAD PERMISSIONS POP-UP -->
-  <div id="permission-modal" class="screen hidden">
-    <div class="panel">
-      <h2>Permissions Required</h2>
-      <div class="grant-box" onclick="approvePermissions()" title="Click to grant permissions">
-        <p>You heraby grant Pickaxe build to do the following:</p>
+  <!-- INITIAL & MANUAL PERMISSION POPUP -->
+  <div id="permission-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="permission-agree-box" onclick="approvePermissions()" title="Click to approve permissions">
+        You heraby grant Pickaxe build to do the following:
         <ul>
           <li>edit files.</li>
           <li>view items from clipboard.</li>
         </ul>
       </div>
+      <div class="permission-hint" id="permission-modal-hint">Click the box above or Allow to grant browser permissions.</div>
       <div class="panel-actions">
-        <button class="mc-btn mc-btn-accent" onclick="approvePermissions()">Allow</button>
+        <button class="mc-btn mc-btn-success" onclick="approvePermissions()">Allow</button>
         <button class="mc-btn mc-btn-danger" onclick="disallowPermissions()">Disallow</button>
       </div>
     </div>
@@ -529,38 +576,34 @@
   <!-- 3. GAME VIEWPORT -->
   <div id="game-container" class="hidden"></div>
 
-  <!-- 4. IN-GAME HUD (HEALTH, HUNGER & HOTBAR) -->
+  <!-- 4. IN-GAME HUD (HEALTH & HUNGER BARS + HOTBAR) -->
   <div id="hud-overlay" class="hidden">
     <div class="hud-top-bar">
-      <div class="hud-badge">
-        <strong>PickaxeBuild</strong> • <span id="hud-world-name">World</span>
-      </div>
+      <div class="hud-badge">PickaxeBuild • <span id="hud-world-name">World</span> • Seed: <span id="hud-world-seed">-</span></div>
       <div class="hud-top-actions">
-        <button class="mc-btn mc-btn-sm" onclick="enterVRMode()">Enter VR</button>
-        <button class="mc-btn mc-btn-sm" onclick="exitToMenu()">Save & Quit</button>
+        <button class="mc-btn mc-btn-sm" onclick="requestNativeVRPermission()">Enter VR</button>
+        <button class="mc-btn mc-btn-sm" onclick="exitToMenu()">Menu</button>
       </div>
     </div>
 
-    <div class="crosshair">+</div>
+    <div class="crosshair"></div>
 
-    <div class="hud-bottom-wrapper">
-      <!-- Health (Left) & Hunger (Right) Bars -->
+    <div class="hud-bottom-stack">
       <div class="status-bars-row">
-        <div id="health-bar" class="stat-group" title="Health"></div>
-        <div id="hunger-bar" class="stat-group" title="Hunger"></div>
+        <div id="health-bar" class="stat-group" aria-label="Health"></div>
+        <div id="hunger-bar" class="stat-group" aria-label="Hunger"></div>
       </div>
 
-      <!-- 9-Slot Hotbar -->
-      <div class="hotbar" id="hotbar">
-        <div class="hotbar-slot active">1</div>
-        <div class="hotbar-slot">2</div>
-        <div class="hotbar-slot">3</div>
-        <div class="hotbar-slot">4</div>
-        <div class="hotbar-slot">5</div>
-        <div class="hotbar-slot">6</div>
-        <div class="hotbar-slot">7</div>
-        <div class="hotbar-slot">8</div>
-        <div class="hotbar-slot">9</div>
+      <div id="hotbar" class="hotbar">
+        <div class="hotbar-slot active" onclick="window.selectHotbarSlot?.(0)"><span class="slot-num">1</span>Drill</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(1)"><span class="slot-num">2</span>Pickaxe</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(2)"><span class="slot-num">3</span>Axe</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(3)"><span class="slot-num">4</span>Shovel</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(4)"><span class="slot-num">5</span>Stone</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(5)"><span class="slot-num">6</span>Turf</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(6)"><span class="slot-num">7</span>Oak</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(7)"><span class="slot-num">8</span>Cherry</div>
+        <div class="hotbar-slot" onclick="window.selectHotbarSlot?.(8)"><span class="slot-num">9</span>Soil</div>
       </div>
     </div>
   </div>
@@ -576,13 +619,21 @@
     const loadingStatus = document.getElementById("loading-status");
     const splashEl = document.getElementById("splash-text");
 
+    const PERM_STORAGE_KEY = "pickaxebuild_permissions_granted";
+    const PERM_FOLDER_NAME_KEY = "pickaxebuild_folder_name";
+    const CURRENT_SEED_KEY = "pickaxebuild_current_seed";
+
     window.SERVER_LIST = [];
     window.GAME_MANIFESTS = {};
     window.GAME_IMAGES = {};
+    window.WORLD_SEED = null;
+    window.CURRENT_WORLD = null;
+    window.GAME_CONFIG = null;
+
     let worldAssetsLoaded = false;
     let renamingWorldId = null;
 
-    // Player Survival Stats (20 = 10 full icons, half-steps supported)
+    // Player stats (0 to 20, where 2 = 1 full heart/drumstick, 1 = half)
     window.PLAYER_STATS = {
       health: 20,
       maxHealth: 20,
@@ -591,16 +642,16 @@
     };
 
     let SPLASH_MESSAGES = [
-      "PickaxeBuild r128 Edition!",
+      "Three.js r128 Edition!",
       "100% WebGL Powered!",
-      "Craft, Mine & Build!",
+      "Mine, Craft, PickaxeBuild!",
       "Blocks, blocks, everywhere!",
       "Now in 3D!",
       "May contain voxels!",
       "Watch your hunger bar!",
       "Powered by JavaScript!",
       "Don't dig straight down!",
-      "Grab your pickaxe!"
+      "Swing that pickaxe!"
     ];
 
     function pickRandomSplash() {
@@ -614,151 +665,38 @@
       loadingStatus.textContent = text;
     }
 
-    // ================= NATIVE PERMISSIONS & LOCALSTORAGE STATE =================
-    const PERMISSION_STORAGE_KEY = "pickaxebuild_permissions_granted";
-    let nativeFolderName = "";
-    let hasNativeFolderSession = false;
-
-    function isPermissionGranted() {
-      return localStorage.getItem(PERMISSION_STORAGE_KEY) === "true";
-    }
-
-    function updatePermissionUI() {
-      const granted = isPermissionGranted();
-      const dot = document.getElementById("fs-dot");
-      const text = document.getElementById("fs-status-text");
-      if (granted && (window.WORLD_FS.customRootHandle || nativeFolderName)) {
-        const label = window.WORLD_FS.customRootHandle?.name || nativeFolderName;
-        dot.classList.add("granted");
-        text.textContent = `File Editing: Allowed (/${label})`;
-      } else if (granted) {
-        dot.classList.add("granted");
-        text.textContent = "Permissions: Allowed";
-      } else {
-        dot.classList.remove("granted");
-        text.textContent = "File Editing: Disallowed";
-      }
-    }
-
-    function openPermissionModal() {
-      document.getElementById("permission-modal").classList.remove("hidden");
-    }
-
-    function closePermissionModal() {
-      document.getElementById("permission-modal").classList.add("hidden");
-    }
-
-    let isRequestingPermissions = false;
-
-    // Triggers Chrome's native "File editing" prompt cleanly without hanging on clipboard focus
-    async function approvePermissions() {
-      if (isRequestingPermissions) return;
-      isRequestingPermissions = true;
-
-      try {
-        // 1. Request native Chrome "File editing" permission (via top-level index.html if inside iframe)
-        await window.WORLD_FS.requestNativeFileEditing();
-
-        // 2. Immediately save & close the modal so the UI never hangs after folder selection
-        hasNativeFolderSession = true;
-        localStorage.setItem(PERMISSION_STORAGE_KEY, "true");
-        updatePermissionUI();
-        closePermissionModal();
-
-        // 3. Trigger native Clipboard permission in the background without blocking modal close
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          setTimeout(() => {
-            navigator.clipboard.readText().catch(() => {});
-          }, 150);
-        }
-      } catch (err) {
-        console.warn("Native permission prompt cancelled or blocked:", err);
-        localStorage.setItem(PERMISSION_STORAGE_KEY, "false");
-        updatePermissionUI();
-      } finally {
-        isRequestingPermissions = false;
-      }
-    }
-
-    function disallowPermissions() {
-      window.WORLD_FS.customRootHandle = null;
-      nativeFolderName = "";
-      hasNativeFolderSession = false;
-      localStorage.setItem(PERMISSION_STORAGE_KEY, "false");
-      updatePermissionUI();
-      closePermissionModal();
-    }
-
-    function checkInitialPermissionsOnLoad() {
-      const savedState = localStorage.getItem(PERMISSION_STORAGE_KEY);
-      updatePermissionUI();
-      // Only pop up automatically if the user has NOT approved yet
-      if (savedState !== "true") {
-        openPermissionModal();
-      }
-    }
-
-    // Triggers Chrome's native "Virtual reality" site permission prompt via top-level index.html
-    window.enterVRMode = async function() {
-      if (window.self !== window.top) {
-        return new Promise((resolve) => {
-          const onMessage = (event) => {
-            if (!event.data) return;
-            if (event.data.type === "PICKAXE_NATIVE_VR_RESULT") {
-              window.removeEventListener("message", onMessage);
-              resolve(event.data.granted);
-            }
-          };
-          window.addEventListener("message", onMessage);
-          window.parent.postMessage({ type: "PICKAXE_REQUEST_NATIVE_VR" }, "*");
-        });
-      }
-
-      try {
-        if (!navigator.xr) {
-          console.warn("WebXR is not available in this browser or context.");
-          return false;
-        }
-        const session = await navigator.xr.requestSession("immersive-vr", {
-          optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"]
-        });
-        window.ACTIVE_XR_SESSION = session;
-        session.addEventListener("end", () => {
-          window.ACTIVE_XR_SESSION = null;
-        });
-        return true;
-      } catch (err) {
-        console.warn("VR session request:", err);
-        return false;
-      }
-    };
-
-    // ================= HEALTH & HUNGER BAR RENDERER =================
-    function getHeartSVG(state) {
-      const leftFill = state === "full" || state === "half" ? "#ff1e1e" : "#2b0a0a";
-      const rightFill = state === "full" ? "#d60000" : "#2b0a0a";
-      const shine = state === "full" || state === "half" ? "#ff9e9e" : "none";
-      return `<svg class="hud-icon" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-        <path d="M1 1h2v1h1v1h1V2h1V1h2v1h1v3H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V2h1V1z" fill="#000"/>
-        <path d="M1 2h2v1h1v1h1v4H4V7H3V6H2V5H1V2z" fill="${leftFill}"/>
-        <path d="M5 4h1V3h1V2h1v3H7v1H6v1H5V4z" fill="${rightFill}"/>
-        <rect x="1" y="2" width="1" height="1" fill="${shine}"/>
+    // ================= HEALTH & HUNGER HUD RENDERER =================
+    function heartSVG(state) {
+      const fill = state === "empty" ? "#2a2a2a" : "#e52525";
+      const halfMask = state === "half"
+        ? `<rect x="4.5" y="1" width="4" height="7" fill="#2a2a2a"/>`
+        : "";
+      const shine = state !== "empty"
+        ? `<rect x="2" y="2" width="1" height="1" fill="#ff9e9e"/>`
+        : "";
+      return `<svg class="stat-icon" viewBox="0 0 9 9" shape-rendering="crispEdges">
+        <path d="M1 1h2v1h1v1h1V2h1V1h2v3H7v2H5v2H4V6H2V4H1V1z" fill="#000"/>
+        <path d="M2 2h1v1h1v1h1V3h1V2h1v2H6v2H5v1H4V6H3V4H2V2z" fill="${fill}"/>
+        ${halfMask}
+        ${shine}
       </svg>`;
     }
 
-    function getHungerSVG(state) {
-      const meatFill = state === "full" || state === "half" ? "#c86d2d" : "#2a180c";
-      const darkMeat = state === "full" ? "#9e4d18" : "#2a180c";
-      const boneFill = state === "empty" ? "#555555" : "#f2e6d8";
-      return `<svg class="hud-icon" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
-        <path d="M3 0h4v1h1v1h1v3H8v1H6v1H4v1H3v1H1V8H0V6h1V5h1V3h1V0z" fill="#000"/>
-        <path d="M4 1h3v1h1v3H6v1H4V4H3V2h1V1z" fill="${meatFill}"/>
-        <path d="M5 3h3v2H6v1H5V3z" fill="${darkMeat}"/>
-        <path d="M1 6h2v1H2v1H1V6z" fill="${boneFill}"/>
+    function hungerSVG(state) {
+      const meatColor = state === "empty" ? "#2a2a2a" : "#c86d2d";
+      const boneColor = state === "empty" ? "#3a3a3a" : "#f2e6d0";
+      const halfMask = state === "half"
+        ? `<rect x="1" y="1" width="3.5" height="6" fill="#2a2a2a"/>`
+        : "";
+      return `<svg class="stat-icon" viewBox="0 0 9 9" shape-rendering="crispEdges">
+        <path d="M3 1h4v1h1v4H7v1H4V6H3v1H1V5h1V4h1V1z" fill="#000"/>
+        <path d="M4 2h3v3H4V2z" fill="${meatColor}"/>
+        ${halfMask}
+        <path d="M2 5h2v2H2V5z" fill="${boneColor}"/>
       </svg>`;
     }
 
-    function updateStatusBars() {
+    function renderStatusBars() {
       const healthEl = document.getElementById("health-bar");
       const hungerEl = document.getElementById("hunger-bar");
       if (!healthEl || !hungerEl) return;
@@ -766,83 +704,192 @@
       const hp = Math.max(0, Math.min(window.PLAYER_STATS.maxHealth, window.PLAYER_STATS.health));
       const food = Math.max(0, Math.min(window.PLAYER_STATS.maxHunger, window.PLAYER_STATS.hunger));
 
-      let heartsHTML = "";
+      let heartsHtml = "";
       for (let i = 0; i < 10; i++) {
         const threshold = (i + 1) * 2;
-        if (hp >= threshold) heartsHTML += getHeartSVG("full");
-        else if (hp === threshold - 1) heartsHTML += getHeartSVG("half");
-        else heartsHTML += getHeartSVG("empty");
+        if (hp >= threshold) heartsHtml += heartSVG("full");
+        else if (hp === threshold - 1) heartsHtml += heartSVG("half");
+        else heartsHtml += heartSVG("empty");
       }
-      healthEl.innerHTML = heartsHTML;
+      healthEl.innerHTML = heartsHtml;
 
-      let hungerHTML = "";
-      for (let i = 0; i < 10; i++) {
-        const threshold = (10 - i) * 2;
-        if (food >= threshold) hungerHTML += getHungerSVG("full");
-        else if (food === threshold - 1) hungerHTML += getHungerSVG("half");
-        else hungerHTML += getHungerSVG("empty");
+      let hungerHtml = "";
+      for (let i = 9; i >= 0; i--) {
+        const threshold = (i + 1) * 2;
+        if (food >= threshold) hungerHtml += hungerSVG("full");
+        else if (food === threshold - 1) hungerHtml += hungerSVG("half");
+        else hungerHtml += hungerSVG("empty");
       }
-      hungerEl.innerHTML = hungerHTML;
+      hungerEl.innerHTML = hungerHtml;
     }
 
-    window.setPlayerHealth = function(val) {
-      window.PLAYER_STATS.health = Math.max(0, Math.min(window.PLAYER_STATS.maxHealth, val));
-      updateStatusBars();
+    window.setPlayerHealth = function (value) {
+      window.PLAYER_STATS.health = Math.max(0, Math.min(window.PLAYER_STATS.maxHealth, Math.round(value)));
+      renderStatusBars();
     };
 
-    window.setPlayerHunger = function(val) {
-      window.PLAYER_STATS.hunger = Math.max(0, Math.min(window.PLAYER_STATS.maxHunger, val));
-      updateStatusBars();
+    window.setPlayerHunger = function (value) {
+      window.PLAYER_STATS.hunger = Math.max(0, Math.min(window.PLAYER_STATS.maxHunger, Math.round(value)));
+      renderStatusBars();
     };
 
-    // ================= NATIVE FILE SYSTEM ACCESS API (CHROME FILE EDITING) =================
+    // ================= BRIDGE TO TOP-LEVEL INDEX.HTML FOR NATIVE PERMISSIONS =================
+    let rpcCounter = 0;
+    const pendingRPCs = new Map();
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data) return;
+
+      if (data.reqId && pendingRPCs.has(data.reqId)) {
+        const { resolve, reject, timer } = pendingRPCs.get(data.reqId);
+        clearTimeout(timer);
+        pendingRPCs.delete(data.reqId);
+        if (data.success) resolve(data.result);
+        else reject(new Error(data.error || "Parent bridge error"));
+      }
+
+      if (data.type === "PICKAXE_NATIVE_VR_RESULT") {
+        if (data.granted) {
+          console.log("Virtual reality permission granted.");
+        } else if (data.error) {
+          console.warn("Virtual reality prompt:", data.error);
+        }
+      }
+    });
+
+    function callParentFS(action, payload = {}, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        if (window.self === window.top) {
+          return reject(new Error("NOT_IN_IFRAME"));
+        }
+        const reqId = "rpc_" + (++rpcCounter) + "_" + Date.now();
+        const timer = setTimeout(() => {
+          if (pendingRPCs.has(reqId)) {
+            pendingRPCs.delete(reqId);
+            reject(new Error("Timed out waiting for parent folder response."));
+          }
+        }, timeoutMs);
+
+        pendingRPCs.set(reqId, { resolve, reject, timer });
+        window.parent.postMessage({ type: "PICKAXE_FS_RPC", reqId, action, ...payload }, "*");
+      });
+    }
+
+    // ================= NATIVE + LOCALSTORAGE PERMISSIONS =================
+    function isPermissionGranted() {
+      return localStorage.getItem(PERM_STORAGE_KEY) === "true";
+    }
+
+    function updatePermissionStatusUI() {
+      const dot = document.getElementById("file-perm-dot");
+      const label = document.getElementById("file-perm-label");
+      const stored = localStorage.getItem(PERM_STORAGE_KEY);
+      const folderName = localStorage.getItem(PERM_FOLDER_NAME_KEY);
+
+      dot.classList.remove("granted", "denied");
+
+      if (stored === "true") {
+        dot.classList.add("granted");
+        label.textContent = folderName
+          ? `File Editing: Allowed (/${folderName})`
+          : "File Editing & Clipboard: Allowed";
+      } else if (stored === "false") {
+        dot.classList.add("denied");
+        label.textContent = "Permissions: Disallowed";
+      } else {
+        label.textContent = "Permissions: Pending Approval";
+      }
+    }
+
+    function openPermissionModal() {
+      const hint = document.getElementById("permission-modal-hint");
+      if (hint) {
+        hint.textContent = "Click the box above or Allow to grant browser permissions.";
+      }
+      document.getElementById("permission-modal").classList.remove("hidden");
+    }
+
+    function closePermissionModal() {
+      document.getElementById("permission-modal").classList.add("hidden");
+    }
+
+    async function approvePermissions() {
+      const hint = document.getElementById("permission-modal-hint");
+      if (hint) {
+        hint.textContent = "Select a folder in the browser prompt to enable file editing...";
+      }
+
+      // 1. Trigger Chrome's native "File editing" prompt via top-level index.html (or directly if standalone)
+      try {
+        if (window.self !== window.top) {
+          const res = await callParentFS("requestDirectory", {}, 60000);
+          window.WORLD_FS.bridgeConnected = true;
+          if (res && res.folderName) {
+            localStorage.setItem(PERM_FOLDER_NAME_KEY, res.folderName);
+          }
+        } else if (window.showDirectoryPicker) {
+          const handle = await window.showDirectoryPicker({
+            id: "pickaxebuild-worlds",
+            mode: "readwrite"
+          });
+          window.WORLD_FS.customRootHandle = handle;
+          localStorage.setItem(PERM_FOLDER_NAME_KEY, handle.name);
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          if (hint) hint.textContent = "Folder selection cancelled. Click Allow to try again.";
+          return;
+        }
+        console.warn("Native folder picker fallback to OPFS/localStorage:", err);
+      }
+
+      // 2. Save approval & close modal immediately
+      localStorage.setItem(PERM_STORAGE_KEY, "true");
+      updatePermissionStatusUI();
+      closePermissionModal();
+
+      // 3. Trigger native Clipboard read permission prompt in the background
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().catch(() => {});
+      }
+    }
+
+    function disallowPermissions() {
+      localStorage.setItem(PERM_STORAGE_KEY, "false");
+      localStorage.removeItem(PERM_FOLDER_NAME_KEY);
+      window.WORLD_FS.customRootHandle = null;
+      window.WORLD_FS.bridgeConnected = false;
+      updatePermissionStatusUI();
+      closePermissionModal();
+    }
+
+    function requestNativeVRPermission() {
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: "PICKAXE_REQUEST_NATIVE_VR" }, "*");
+      } else if (navigator.xr) {
+        navigator.xr.requestSession("immersive-vr", {
+          optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"]
+        }).catch(err => console.warn("VR session notice:", err));
+      }
+    }
+
+    function checkInitialPermissionsOnLoad() {
+      updatePermissionStatusUI();
+      if (!isPermissionGranted()) {
+        openPermissionModal();
+      }
+    }
+
+    // ================= WORLD FILE SYSTEM (PARENT NATIVE BRIDGE + OPFS + LOCALSTORAGE) =================
     window.WORLD_FS = {
       customRootHandle: null,
-
-      // Helper to send RPC calls to top-level index.html when running in an iframe
-      _callParentFS(action, payload = {}) {
-        return new Promise((resolve, reject) => {
-          const reqId = "fs_" + Date.now() + "_" + Math.random().toString(36).slice(2);
-          const onMessage = (event) => {
-            if (!event.data || event.data.reqId !== reqId) return;
-            window.removeEventListener("message", onMessage);
-            if (event.data.success) {
-              resolve(event.data.result);
-            } else {
-              reject(new Error(event.data.error || "Parent FS operation failed."));
-            }
-          };
-          window.addEventListener("message", onMessage);
-          window.parent.postMessage({ type: "PICKAXE_FS_RPC", reqId, action, ...payload }, "*");
-        });
-      },
-
-      async requestNativeFileEditing() {
-        // When inside the iframe, trigger showDirectoryPicker on top-level index.html
-        if (window.self !== window.top) {
-          const res = await this._callParentFS("requestDirectory");
-          nativeFolderName = res?.folderName || "";
-          hasNativeFolderSession = true;
-          return res;
-        }
-
-        // Direct top-level call if not inside an iframe
-        if (!window.showDirectoryPicker) {
-          throw new Error("Native File Editing API is not available in this browser.");
-        }
-        const dirHandle = await window.showDirectoryPicker({
-          id: "pickaxebuild-worlds",
-          mode: "readwrite"
-        });
-        this.customRootHandle = dirHandle;
-        nativeFolderName = dirHandle.name || "";
-        hasNativeFolderSession = true;
-        return dirHandle;
-      },
+      bridgeConnected: false,
 
       async getRoot() {
-        if (!isPermissionGranted()) return null;
-        if (this.customRootHandle) return this.customRootHandle;
+        if (this.customRootHandle) {
+          return this.customRootHandle;
+        }
         if (navigator.storage && navigator.storage.getDirectory) {
           return await navigator.storage.getDirectory();
         }
@@ -850,10 +897,13 @@
       },
 
       async getFolder(pathParts, create = true) {
-        if (window.self !== window.top && hasNativeFolderSession) {
-          await this._callParentFS("ensureFolder", { pathParts, create });
-          return null;
+        if (this.bridgeConnected && window.self !== window.top) {
+          try {
+            await callParentFS("ensureFolder", { pathParts, create }, 5000);
+            return { bridged: true, pathParts };
+          } catch {}
         }
+
         const root = await this.getRoot();
         if (!root) return null;
         let dir = root;
@@ -865,19 +915,17 @@
       },
 
       async writeFile(pathParts, filename, content) {
-        if (!isPermissionGranted()) {
-          openPermissionModal();
-          throw new Error("File editing permission is not granted.");
-        }
         const text = typeof content === "string" ? content : JSON.stringify(content, null, 2);
 
-        if (window.self !== window.top && hasNativeFolderSession) {
-          await this._callParentFS("writeFile", { pathParts, filename, text });
-          return;
+        if (this.bridgeConnected && window.self !== window.top) {
+          try {
+            await callParentFS("writeFile", { pathParts, filename, text }, 5000);
+            return;
+          } catch {}
         }
 
         const dir = await this.getFolder(pathParts, true);
-        if (dir) {
+        if (dir && !dir.bridged) {
           const fileHandle = await dir.getFileHandle(filename, { create: true });
           const writable = await fileHandle.createWritable();
           await writable.write(text);
@@ -888,15 +936,15 @@
       },
 
       async readFile(pathParts, filename) {
-        if (window.self !== window.top && hasNativeFolderSession) {
+        if (this.bridgeConnected && window.self !== window.top) {
           try {
-            return await this._callParentFS("readFile", { pathParts, filename });
+            return await callParentFS("readFile", { pathParts, filename }, 5000);
           } catch {}
         }
 
         try {
           const dir = await this.getFolder(pathParts, false);
-          if (dir) {
+          if (dir && !dir.bridged) {
             const fileHandle = await dir.getFileHandle(filename);
             const file = await fileHandle.getFile();
             return await file.text();
@@ -906,11 +954,11 @@
       },
 
       async listWorlds() {
-        if (window.self !== window.top && hasNativeFolderSession) {
+        if (this.bridgeConnected && window.self !== window.top) {
           try {
-            const list = await this._callParentFS("listWorlds");
-            if (Array.isArray(list)) {
-              return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            const worlds = await callParentFS("listWorlds", {}, 5000);
+            if (Array.isArray(worlds)) {
+              return worlds.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
             }
           } catch {}
         }
@@ -918,7 +966,7 @@
         const worlds = [];
         try {
           const worldsDir = await this.getFolder(["Worlds"], true);
-          if (worldsDir) {
+          if (worldsDir && !worldsDir.bridged) {
             for await (const [entryName, handle] of worldsDir.entries()) {
               if (handle.kind === "directory") {
                 const raw = await this.readFile(["Worlds", entryName], "Manifest.json");
@@ -941,18 +989,6 @@
       }
     };
 
-    // Clipboard read helper using native Clipboard API
-    window.readGameClipboard = async function() {
-      if (!isPermissionGranted()) {
-        openPermissionModal();
-        return "";
-      }
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        return await navigator.clipboard.readText();
-      }
-      return "";
-    };
-
     // Dynamic script & image helpers
     function loadScript(src) {
       return new Promise((resolve, reject) => {
@@ -960,33 +996,48 @@
         const s = document.createElement("script");
         s.src = src;
         s.onload = resolve;
-        s.onerror = reject;
+        s.onerror = () => {
+          console.warn(`Optional script not found or failed to load: ${src}`);
+          resolve();
+        };
         document.body.appendChild(s);
       });
     }
 
-    function loadScriptsFromList(paths) {
-      return Promise.all(paths.map(src => loadScript(src)));
+    async function loadScriptsSequential(paths) {
+      for (const src of paths) {
+        await loadScript(src);
+      }
     }
 
     function loadImagesFromList(paths) {
       const loaded = {};
-      return Promise.all(paths.map(src => new Promise((resolve, reject) => {
+      return Promise.all(paths.map(src => new Promise((resolve) => {
         const img = new Image();
         img.src = src;
         img.onload = () => { loaded[src] = img; resolve(img); };
-        img.onerror = reject;
+        img.onerror = () => resolve(null);
       }))).then(() => loaded);
+    }
+
+    async function fetchJsonSafe(url, fallback = {}) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return fallback;
+        return await res.json();
+      } catch {
+        return fallback;
+      }
     }
 
     // ================= STAGE 1: INITIAL BOOT =================
     async function bootMenu() {
       try {
-        setProgress(35, "Loading PickaxeBuild styles...");
+        setProgress(35, "Loading styles...");
         await document.fonts?.ready;
 
-        setProgress(70, "Reading server list...");
-        const serverData = await fetch("Multiplayer/Server_Manifest.json").then(r => r.json());
+        setProgress(70, "Reading server list metadata...");
+        const serverData = await fetchJsonSafe("Multiplayer/Server_Manifest.json", []);
         window.GAME_MANIFESTS.server = serverData;
 
         window.SERVER_LIST = Array.isArray(serverData)
@@ -994,22 +1045,25 @@
           : (serverData.servers || serverData.list || []);
 
         pickRandomSplash();
+        renderStatusBars();
+        setProgress(100, "Ready!");
+
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+          document.getElementById("home-screen").classList.remove("hidden");
+          checkInitialPermissionsOnLoad();
+        }, 300);
+
+      } catch (err) {
+        console.warn("Initial boot warning:", err);
+        pickRandomSplash();
+        renderStatusBars();
         setProgress(100, "Ready!");
         setTimeout(() => {
           loadingScreen.classList.add("hidden");
           document.getElementById("home-screen").classList.remove("hidden");
           checkInitialPermissionsOnLoad();
         }, 350);
-
-      } catch (err) {
-        console.warn("Initial boot warning:", err);
-        pickRandomSplash();
-        setProgress(100, "Ready!");
-        setTimeout(() => {
-          loadingScreen.classList.add("hidden");
-          document.getElementById("home-screen").classList.remove("hidden");
-          checkInitialPermissionsOnLoad();
-        }, 400);
       }
     }
 
@@ -1017,12 +1071,18 @@
     async function loadWorldAssets() {
       if (worldAssetsLoaded) return;
 
-      setProgress(25, "Loading textures, biomes & geometry...");
+      setProgress(25, "Loading textures, biomes & geometry manifests...");
       const [textures, geometry, biomes, utils] = await Promise.all([
-        fetch("textures/manifest.json").then(r => r.json()),
-        fetch("Geomatry/manifest.json").then(r => r.json()),
-        fetch("Biomes/manifest.json").then(r => r.json()),
-        fetch("Weather-Time-Utils-Etc/manifest.json").then(r => r.json())
+        fetchJsonSafe("textures/manifest.json", {}),
+        fetchJsonSafe("Geomatry/manifest.json", {}),
+        fetchJsonSafe("Biomes/manifest.json", {}),
+        fetchJsonSafe("Weather-Time-Utils-Etc/manifest.json", {
+          scripts: [
+            "Weather-Time-Utils-Etc/ChunkGen.js",
+            "Weather-Time-Utils-Etc/player.js",
+            "Weather-Time-Utils-Etc/script.js"
+          ]
+        })
       ]);
 
       window.GAME_MANIFESTS = {
@@ -1033,14 +1093,16 @@
         utils
       };
 
-      setProgress(50, "Loading world scripts & generator...");
+      setProgress(50, "Loading world scripts, chunks & player...");
       const scriptFiles = [
         ...(geometry.scripts || []),
         ...(biomes.scripts || []),
         ...(utils.scripts || []),
+        "Weather-Time-Utils-Etc/script.js",
         "Weather-Time-Utils-Etc/Generate.js"
       ];
-      await loadScriptsFromList([...new Set(scriptFiles)]);
+      // Load sequentially so ChunkGen.js and player.js initialize before script.js
+      await loadScriptsSequential([...new Set(scriptFiles)]);
 
       setProgress(70, "Loading block & biome textures...");
       const imageFiles = [
@@ -1069,6 +1131,9 @@
     }
 
     function exitToMenu() {
+      if (document.pointerLockElement) {
+        document.exitPointerLock?.();
+      }
       document.getElementById("hud-overlay").classList.add("hidden");
       document.getElementById("game-container").classList.add("hidden");
       document.getElementById("home-screen").classList.remove("hidden");
@@ -1142,7 +1207,7 @@
       const worlds = await window.WORLD_FS.listWorlds();
 
       if (worlds.length === 0) {
-        container.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">No saved worlds yet. Create one first!</div>`;
+        container.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">No saved worlds in Worlds/ yet. Create one first!</div>`;
         return;
       }
 
@@ -1180,16 +1245,19 @@
     }
 
     async function launchGame(config) {
-      if (config.mode === "singleplayer" && !isPermissionGranted()) {
-        openPermissionModal();
-        return;
-      }
-
       document.getElementById("home-screen").classList.add("hidden");
       loadingLogo.textContent = config.mode === "multiplayer" ? "CONNECTING TO SERVER" : "GENERATING WORLD";
       loadingScreen.style.backgroundColor = "#2b1d12";
-      setProgress(10, "Preparing PickaxeBuild world...");
+      setProgress(10, "Preparing world...");
       loadingScreen.classList.remove("hidden");
+
+      // Expose seed and active world globally for ChunkGen.js & script.js
+      window.GAME_CONFIG = config;
+      window.CURRENT_WORLD = config.world || null;
+      if (config.world && config.world.seed !== undefined) {
+        window.WORLD_SEED = config.world.seed;
+        localStorage.setItem(CURRENT_SEED_KEY, String(config.world.seed));
+      }
 
       try {
         await loadWorldAssets();
@@ -1199,6 +1267,7 @@
           const worldContext = {
             worldId: config.world.id,
             manifest: config.world,
+            seed: config.world.seed,
             dataPath: `Worlds/${config.world.id}/Data/`,
             dataDirHandle,
             writeDataFile: (filename, content) =>
@@ -1208,7 +1277,7 @@
           };
 
           if (config.isNewWorld) {
-            setProgress(85, `Generating ${config.world.name}...`);
+            setProgress(85, `Generating terrain & data for ${config.world.name}...`);
             if (typeof window.generateWorld === "function") {
               await window.generateWorld(worldContext);
             } else if (typeof window.Generate === "function") {
@@ -1225,20 +1294,27 @@
           setProgress(90, `Connecting to ${config.server?.name || "server"}...`);
         }
 
+        // Update HUD world metadata & reset bars
+        const worldNameEl = document.getElementById("hud-world-name");
+        const worldSeedEl = document.getElementById("hud-world-seed");
+        if (worldNameEl) worldNameEl.textContent = config.world?.name || config.server?.name || "World";
+        if (worldSeedEl) worldSeedEl.textContent = config.world?.seed ?? "-";
+
+        window.setPlayerHealth(20);
+        window.setPlayerHunger(20);
+
         setProgress(100, "Done!");
-        setTimeout(() => {
+        setTimeout(async () => {
           loadingScreen.classList.add("hidden");
           document.getElementById("game-container").classList.remove("hidden");
           document.getElementById("hud-overlay").classList.remove("hidden");
-          document.getElementById("hud-world-name").textContent =
-            config.mode === "multiplayer" ? (config.server?.name || "Server") : (config.world?.name || "World");
 
-          // Initialize Health & Hunger HUD bars
-          updateStatusBars();
-
-          console.log("Launching PickaxeBuild with config:", config);
-          // if (typeof startMinecraftWorld === "function") startMinecraftWorld(config);
-        }, 350);
+          if (typeof window.startPickaxeBuildGame === "function") {
+            await window.startPickaxeBuildGame(config);
+          } else if (typeof window.startMinecraftWorld === "function") {
+            await window.startMinecraftWorld(config);
+          }
+        }, 300);
 
       } catch (err) {
         console.error("Failed to load/generate world:", err);
@@ -1248,11 +1324,9 @@
 
     // Register Service Worker & Start Initial Menu Boot
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
-    window.addEventListener("load", () => {
-      bootMenu();
-    });
+    window.addEventListener("load", bootMenu);
   </script>
 </body>
 </html>
