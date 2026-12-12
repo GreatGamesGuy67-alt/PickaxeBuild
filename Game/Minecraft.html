@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PickaxeBuild</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #111;
+      font-family: 'Courier New', Courier, monospace;
+      color: #ffffff;
+    }
+
+    /* Fullscreen Overlays */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= LOADING SCREEN ================= */
+    #loading-screen {
+      background-color: #ef323d; /* Classic Mojang/Minecraft red */
+    }
+
+    .loading-logo {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-shadow: 4px 4px 0px #000000;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .progress-container {
+      width: min(420px, 80vw);
+      height: 24px;
+      border: 3px solid #ffffff;
+      padding: 3px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background-color: #ffffff;
+      transition: width 0.25s ease;
+    }
+
+    .loading-status {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0px #000000;
+    }
+
+    /* ================= HOME SCREEN ================= */
+    #home-screen {
+      background: radial-gradient(circle at center, #3b593f 0%, #1b2a1e 65%, #0d140e 100%);
+    }
+
+    .title-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 48px;
+    }
+
+    .game-title {
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      font-weight: bold;
+      text-align: center;
+      color: #e0e0e0;
+      text-shadow: 0 5px 0 #3f3f3f, 0 8px 15px rgba(0, 0, 0, 0.8);
+      letter-spacing: 2px;
+    }
+
+    /* Classic Tilted Pulsing Yellow Splash Text */
+    #splash-text {
+      position: absolute;
+      right: -25px;
+      bottom: -14px;
+      color: #ffff55;
+      font-size: clamp(0.85rem, 2.2vw, 1.15rem);
+      font-weight: bold;
+      text-shadow: 2px 2px 0 #3f3f00;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: splashPulse 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes splashPulse {
+      from {
+        transform: rotate(-18deg) scale(1);
+      }
+      to {
+        transform: rotate(-18deg) scale(1.1);
+      }
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: min(360px, 85vw);
+    }
+
+    /* Classic Stone Button Style */
+    .mc-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #727272;
+      border: 3px solid #000000;
+      box-shadow: inset 3px 3px 0 #a8a8a8, inset -3px -3px 0 #484848;
+      text-shadow: 2px 2px 0 #2a2a2a;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.1s;
+    }
+
+    .mc-btn:hover {
+      background-color: #6b88ff;
+      box-shadow: inset 3px 3px 0 #9eb0ff, inset -3px -3px 0 #3c54b8;
+      text-shadow: 2px 2px 0 #1f2b66;
+    }
+
+    .mc-btn:active {
+      box-shadow: inset 3px 3px 0 #3c54b8, inset -3px -3px 0 #9eb0ff;
+    }
+
+    .mc-btn-sm {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .mc-btn-accent {
+      background-color: #3c8527;
+      box-shadow: inset 3px 3px 0 #6cc349, inset -3px -3px 0 #2a641c;
+      text-shadow: 2px 2px 0 #1b3f11;
+    }
+
+    .mc-btn-accent:hover {
+      background-color: #4aa331;
+      box-shadow: inset 3px 3px 0 #80dc5b, inset -3px -3px 0 #2f721f;
+    }
+
+    .mc-btn-danger {
+      background-color: #8f2d2d;
+      box-shadow: inset 3px 3px 0 #c75454, inset -3px -3px 0 #5e1b1b;
+      text-shadow: 2px 2px 0 #3a0f0f;
+    }
+
+    .mc-btn-danger:hover {
+      background-color: #b03838;
+      box-shadow: inset 3px 3px 0 #e06c6c, inset -3px -3px 0 #752222;
+    }
+
+    /* Permission Status Bar */
+    .fs-banner {
+      margin-bottom: 20px;
+      padding: 10px 16px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid #777;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: min(440px, 90vw);
+      font-size: 0.85rem;
+    }
+
+    .fs-status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: #ff4444;
+      border: 1px solid #000;
+      margin-right: 6px;
+    }
+
+    .fs-status-dot.granted {
+      background: #55ff55;
+    }
+
+    /* Sub-Panels (New World / World List / Servers / Rename) */
+    .panel {
+      width: min(520px, 92vw);
+      background: rgba(0, 0, 0, 0.9);
+      border: 3px solid #555;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      text-align: center;
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 6px;
+    }
+
+    .mc-input {
+      width: 100%;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #a0a0a0;
+      outline: none;
+      user-select: text;
+    }
+
+    .mc-input:focus {
+      border-color: #ffffff;
+    }
+
+    .list-box {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 2px solid #444;
+      background: rgba(15, 15, 15, 0.9);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      padding: 12px;
+      background: #262626;
+      border: 2px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-item:hover {
+      border-color: #ffffff;
+      background: #333333;
+    }
+
+    .list-item-info {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .list-item-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* ================= IN-GAME VIEWPORT & HUD ================= */
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      background: linear-gradient(180deg, #78a7ff 0%, #c0d8ff 100%);
+    }
+
+    #hud-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .hud-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .hud-badge {
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid #444;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .hud-top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    /* Crosshair */
+    .crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+    }
+
+    /* Bottom Status Bars (Health & Hunger) + Hotbar */
+    .hud-bottom-wrapper {
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: min(460px, 94vw);
+      margin-bottom: 6px;
+    }
+
+    .status-bars-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .stat-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Pixel-Art Health Heart & Hunger Drumstick Icons */
+    .hud-icon {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      image-rendering: pixelated;
+      filter: drop-shadow(2px 2px 0px #000000);
+    }
+
+    .hotbar {
+      width: 100%;
+      height: 52px;
+      background: rgba(20, 20, 20, 0.85);
+      border: 3px solid #373737;
+      box-shadow: inset 0 0 0 2px #111;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+    }
+
+    .hotbar-slot {
+      border-right: 2px solid #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: #aaa;
+    }
+
+    .hotbar-slot:last-child {
+      border-right: none;
+    }
+
+    .hotbar-slot.active {
+      border: 3px solid #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    /* ================= PERMISSION POP-UP MODAL ================= */
+    #permission-modal {
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 50;
+    }
+
+    .grant-box {
+      background: #1a1a1a;
+      border: 2px solid #888;
+      padding: 16px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .grant-box:hover {
+      border-color: #55ff55;
+      background: #222b22;
+    }
+
+    .grant-box ul {
+      margin-top: 8px;
+      padding-left: 22px;
+      color: #ffff55;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOADING SCREEN (Used for Initial Boot & World Generation) -->
+  <div id="loading-screen" class="screen">
+    <div id="loading-logo" class="loading-logo">PICKAXEBUILD</div>
+    <div class="progress-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    <div id="loading-status" class="loading-status">Loading PickaxeBuild...</div>
+  </div>
+
+  <!-- 2. HOME SCREEN -->
+  <div id="home-screen" class="screen hidden">
+    <div class="title-wrapper">
+      <div class="game-title">PICKAXEBUILD</div>
+      <div id="splash-text" onclick="pickRandomSplash()" title="Click for new splash text">Three.js r128 Edition!</div>
+    </div>
+
+    <!-- Permission Status Bar -->
+    <div class="fs-banner">
+      <div>
+        <span id="fs-dot" class="fs-status-dot"></span>
+        <span id="fs-status-text">File Editing: Not Granted</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="mc-btn mc-btn-sm" onclick="enterVRMode()" title="Trigger native Virtual Reality prompt">VR</button>
+        <button class="mc-btn mc-btn-sm" onclick="openPermissionModal()">Permissions</button>
+      </div>
+    </div>
+
+    <!-- Main 3 Buttons -->
+    <div id="main-menu" class="menu-buttons">
+      <button class="mc-btn" onclick="openPanel('panel-new-world')">New World</button>
+      <button class="mc-btn" onclick="openPanel('panel-world-list')">World List</button>
+      <button class="mc-btn" onclick="openPanel('panel-servers')">Servers</button>
+    </div>
+
+    <!-- Sub-Panel: New World -->
+    <div id="panel-new-world" class="panel hidden">
+      <h2>Create New World</h2>
+      <input id="new-world-name" class="mc-input" type="text" placeholder="World Name (e.g. Survival World)" value="New World">
+      <input id="new-world-seed" class="mc-input" type="text" placeholder="Seed (Optional)">
+      <div class="panel-actions">
+        <button class="mc-btn" onclick="createNewWorld()">Create & Play</button>
+        <button class="mc-btn" onclick="backToMain()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Sub-Panel: World List -->
+    <div id="panel-world-list" class="panel hidden">
+      <h2>Select World</h2>
+      <div id="saved-worlds-container" class="list-box"></div>
+      <div class="panel-actions">
+        <button class="mc-btn" onclick="backToMain()">Back</button>
+      </div>
+    </div>
+
+    <!-- Sub-Panel: Rename World -->
+    <div id="panel-rename-world" class="panel hidden">
+      <h2>Rename World</h2>
+      <input id="rename-world-input" class="mc-input" type="text" placeholder="Enter new world name">
+      <div class="panel-actions">
+        <button class="mc-btn" onclick="confirmRenameWorld()">Save</button>
+        <button class="mc-btn" onclick="openPanel('panel-world-list')">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Sub-Panel: Servers -->
+    <div id="panel-servers" class="panel hidden">
+      <h2>Multiplayer Servers</h2>
+      <div id="servers-container" class="list-box"></div>
+      <div class="panel-actions">
+        <button class="mc-btn" onclick="backToMain()">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME / ONLOAD PERMISSIONS POP-UP -->
+  <div id="permission-modal" class="screen hidden">
+    <div class="panel">
+      <h2>Permissions Required</h2>
+      <div class="grant-box" onclick="approvePermissions()" title="Click to grant permissions">
+        <p>You heraby grant Pickaxe build to do the following:</p>
+        <ul>
+          <li>edit files.</li>
+          <li>view items from clipboard.</li>
+        </ul>
+      </div>
+      <div class="panel-actions">
+        <button class="mc-btn mc-btn-accent" onclick="approvePermissions()">Allow</button>
+        <button class="mc-btn mc-btn-danger" onclick="disallowPermissions()">Disallow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GAME VIEWPORT -->
+  <div id="game-container" class="hidden"></div>
+
+  <!-- 4. IN-GAME HUD (HEALTH, HUNGER & HOTBAR) -->
+  <div id="hud-overlay" class="hidden">
+    <div class="hud-top-bar">
+      <div class="hud-badge">
+        <strong>PickaxeBuild</strong> • <span id="hud-world-name">World</span>
+      </div>
+      <div class="hud-top-actions">
+        <button class="mc-btn mc-btn-sm" onclick="enterVRMode()">Enter VR</button>
+        <button class="mc-btn mc-btn-sm" onclick="exitToMenu()">Save & Quit</button>
+      </div>
+    </div>
+
+    <div class="crosshair">+</div>
+
+    <div class="hud-bottom-wrapper">
+      <!-- Health (Left) & Hunger (Right) Bars -->
+      <div class="status-bars-row">
+        <div id="health-bar" class="stat-group" title="Health"></div>
+        <div id="hunger-bar" class="stat-group" title="Hunger"></div>
+      </div>
+
+      <!-- 9-Slot Hotbar -->
+      <div class="hotbar" id="hotbar">
+        <div class="hotbar-slot active">1</div>
+        <div class="hotbar-slot">2</div>
+        <div class="hotbar-slot">3</div>
+        <div class="hotbar-slot">4</div>
+        <div class="hotbar-slot">5</div>
+        <div class="hotbar-slot">6</div>
+        <div class="hotbar-slot">7</div>
+        <div class="hotbar-slot">8</div>
+        <div class="hotbar-slot">9</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="Multiplayer/LAN.js"></script>
+
+  <script>
+    const loadingScreen = document.getElementById("loading-screen");
+    const loadingLogo = document.getElementById("loading-logo");
+    const progressBar = document.getElementById("progress-bar");
+    const loadingStatus = document.getElementById("loading-status");
+    const splashEl = document.getElementById("splash-text");
+
+    window.SERVER_LIST = [];
+    window.GAME_MANIFESTS = {};
+    window.GAME_IMAGES = {};
+    let worldAssetsLoaded = false;
+    let renamingWorldId = null;
+
+    // Player Survival Stats (20 = 10 full icons, half-steps supported)
+    window.PLAYER_STATS = {
+      health: 20,
+      maxHealth: 20,
+      hunger: 20,
+      maxHunger: 20
+    };
+
+    let SPLASH_MESSAGES = [
+      "PickaxeBuild r128 Edition!",
+      "100% WebGL Powered!",
+      "Craft, Mine & Build!",
+      "Blocks, blocks, everywhere!",
+      "Now in 3D!",
+      "May contain voxels!",
+      "Watch your hunger bar!",
+      "Powered by JavaScript!",
+      "Don't dig straight down!",
+      "Grab your pickaxe!"
+    ];
+
+    function pickRandomSplash() {
+      if (!SPLASH_MESSAGES.length) return;
+      const randomIndex = Math.floor(Math.random() * SPLASH_MESSAGES.length);
+      splashEl.textContent = SPLASH_MESSAGES[randomIndex];
+    }
+
+    function setProgress(percent, text) {
+      progressBar.style.width = percent + "%";
+      loadingStatus.textContent = text;
+    }
+
+    // ================= NATIVE PERMISSIONS & LOCALSTORAGE STATE =================
+    const PERMISSION_STORAGE_KEY = "pickaxebuild_permissions_granted";
+    let nativeFolderName = "";
+    let hasNativeFolderSession = false;
+
+    function isPermissionGranted() {
+      return localStorage.getItem(PERMISSION_STORAGE_KEY) === "true";
+    }
+
+    function updatePermissionUI() {
+      const granted = isPermissionGranted();
+      const dot = document.getElementById("fs-dot");
+      const text = document.getElementById("fs-status-text");
+      if (granted && (window.WORLD_FS.customRootHandle || nativeFolderName)) {
+        const label = window.WORLD_FS.customRootHandle?.name || nativeFolderName;
+        dot.classList.add("granted");
+        text.textContent = `File Editing: Allowed (/${label})`;
+      } else if (granted) {
+        dot.classList.add("granted");
+        text.textContent = "Permissions: Allowed";
+      } else {
+        dot.classList.remove("granted");
+        text.textContent = "File Editing: Disallowed";
+      }
+    }
+
+    function openPermissionModal() {
+      document.getElementById("permission-modal").classList.remove("hidden");
+    }
+
+    function closePermissionModal() {
+      document.getElementById("permission-modal").classList.add("hidden");
+    }
+
+    let isRequestingPermissions = false;
+
+    // Triggers Chrome's native "File editing" prompt cleanly without hanging on clipboard focus
+    async function approvePermissions() {
+      if (isRequestingPermissions) return;
+      isRequestingPermissions = true;
+
+      try {
+        // 1. Request native Chrome "File editing" permission (via top-level index.html if inside iframe)
+        await window.WORLD_FS.requestNativeFileEditing();
+
+        // 2. Immediately save & close the modal so the UI never hangs after folder selection
+        hasNativeFolderSession = true;
+        localStorage.setItem(PERMISSION_STORAGE_KEY, "true");
+        updatePermissionUI();
+        closePermissionModal();
+
+        // 3. Trigger native Clipboard permission in the background without blocking modal close
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          setTimeout(() => {
+            navigator.clipboard.readText().catch(() => {});
+          }, 150);
+        }
+      } catch (err) {
+        console.warn("Native permission prompt cancelled or blocked:", err);
+        localStorage.setItem(PERMISSION_STORAGE_KEY, "false");
+        updatePermissionUI();
+      } finally {
+        isRequestingPermissions = false;
+      }
+    }
+
+    function disallowPermissions() {
+      window.WORLD_FS.customRootHandle = null;
+      nativeFolderName = "";
+      hasNativeFolderSession = false;
+      localStorage.setItem(PERMISSION_STORAGE_KEY, "false");
+      updatePermissionUI();
+      closePermissionModal();
+    }
+
+    function checkInitialPermissionsOnLoad() {
+      const savedState = localStorage.getItem(PERMISSION_STORAGE_KEY);
+      updatePermissionUI();
+      // Only pop up automatically if the user has NOT approved yet
+      if (savedState !== "true") {
+        openPermissionModal();
+      }
+    }
+
+    // Triggers Chrome's native "Virtual reality" site permission prompt via top-level index.html
+    window.enterVRMode = async function() {
+      if (window.self !== window.top) {
+        return new Promise((resolve) => {
+          const onMessage = (event) => {
+            if (!event.data) return;
+            if (event.data.type === "PICKAXE_NATIVE_VR_RESULT") {
+              window.removeEventListener("message", onMessage);
+              resolve(event.data.granted);
+            }
+          };
+          window.addEventListener("message", onMessage);
+          window.parent.postMessage({ type: "PICKAXE_REQUEST_NATIVE_VR" }, "*");
+        });
+      }
+
+      try {
+        if (!navigator.xr) {
+          console.warn("WebXR is not available in this browser or context.");
+          return false;
+        }
+        const session = await navigator.xr.requestSession("immersive-vr", {
+          optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"]
+        });
+        window.ACTIVE_XR_SESSION = session;
+        session.addEventListener("end", () => {
+          window.ACTIVE_XR_SESSION = null;
+        });
+        return true;
+      } catch (err) {
+        console.warn("VR session request:", err);
+        return false;
+      }
+    };
+
+    // ================= HEALTH & HUNGER BAR RENDERER =================
+    function getHeartSVG(state) {
+      const leftFill = state === "full" || state === "half" ? "#ff1e1e" : "#2b0a0a";
+      const rightFill = state === "full" ? "#d60000" : "#2b0a0a";
+      const shine = state === "full" || state === "half" ? "#ff9e9e" : "none";
+      return `<svg class="hud-icon" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 1h2v1h1v1h1V2h1V1h2v1h1v3H8v1H7v1H6v1H5v1H4V8H3V7H2V6H1V5H0V2h1V1z" fill="#000"/>
+        <path d="M1 2h2v1h1v1h1v4H4V7H3V6H2V5H1V2z" fill="${leftFill}"/>
+        <path d="M5 4h1V3h1V2h1v3H7v1H6v1H5V4z" fill="${rightFill}"/>
+        <rect x="1" y="2" width="1" height="1" fill="${shine}"/>
+      </svg>`;
+    }
+
+    function getHungerSVG(state) {
+      const meatFill = state === "full" || state === "half" ? "#c86d2d" : "#2a180c";
+      const darkMeat = state === "full" ? "#9e4d18" : "#2a180c";
+      const boneFill = state === "empty" ? "#555555" : "#f2e6d8";
+      return `<svg class="hud-icon" viewBox="0 0 9 9" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 0h4v1h1v1h1v3H8v1H6v1H4v1H3v1H1V8H0V6h1V5h1V3h1V0z" fill="#000"/>
+        <path d="M4 1h3v1h1v3H6v1H4V4H3V2h1V1z" fill="${meatFill}"/>
+        <path d="M5 3h3v2H6v1H5V3z" fill="${darkMeat}"/>
+        <path d="M1 6h2v1H2v1H1V6z" fill="${boneFill}"/>
+      </svg>`;
+    }
+
+    function updateStatusBars() {
+      const healthEl = document.getElementById("health-bar");
+      const hungerEl = document.getElementById("hunger-bar");
+      if (!healthEl || !hungerEl) return;
+
+      const hp = Math.max(0, Math.min(window.PLAYER_STATS.maxHealth, window.PLAYER_STATS.health));
+      const food = Math.max(0, Math.min(window.PLAYER_STATS.maxHunger, window.PLAYER_STATS.hunger));
+
+      let heartsHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const threshold = (i + 1) * 2;
+        if (hp >= threshold) heartsHTML += getHeartSVG("full");
+        else if (hp === threshold - 1) heartsHTML += getHeartSVG("half");
+        else heartsHTML += getHeartSVG("empty");
+      }
+      healthEl.innerHTML = heartsHTML;
+
+      let hungerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const threshold = (10 - i) * 2;
+        if (food >= threshold) hungerHTML += getHungerSVG("full");
+        else if (food === threshold - 1) hungerHTML += getHungerSVG("half");
+        else hungerHTML += getHungerSVG("empty");
+      }
+      hungerEl.innerHTML = hungerHTML;
+    }
+
+    window.setPlayerHealth = function(val) {
+      window.PLAYER_STATS.health = Math.max(0, Math.min(window.PLAYER_STATS.maxHealth, val));
+      updateStatusBars();
+    };
+
+    window.setPlayerHunger = function(val) {
+      window.PLAYER_STATS.hunger = Math.max(0, Math.min(window.PLAYER_STATS.maxHunger, val));
+      updateStatusBars();
+    };
+
+    // ================= NATIVE FILE SYSTEM ACCESS API (CHROME FILE EDITING) =================
+    window.WORLD_FS = {
+      customRootHandle: null,
+
+      // Helper to send RPC calls to top-level index.html when running in an iframe
+      _callParentFS(action, payload = {}) {
+        return new Promise((resolve, reject) => {
+          const reqId = "fs_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+          const onMessage = (event) => {
+            if (!event.data || event.data.reqId !== reqId) return;
+            window.removeEventListener("message", onMessage);
+            if (event.data.success) {
+              resolve(event.data.result);
+            } else {
+              reject(new Error(event.data.error || "Parent FS operation failed."));
+            }
+          };
+          window.addEventListener("message", onMessage);
+          window.parent.postMessage({ type: "PICKAXE_FS_RPC", reqId, action, ...payload }, "*");
+        });
+      },
+
+      async requestNativeFileEditing() {
+        // When inside the iframe, trigger showDirectoryPicker on top-level index.html
+        if (window.self !== window.top) {
+          const res = await this._callParentFS("requestDirectory");
+          nativeFolderName = res?.folderName || "";
+          hasNativeFolderSession = true;
+          return res;
+        }
+
+        // Direct top-level call if not inside an iframe
+        if (!window.showDirectoryPicker) {
+          throw new Error("Native File Editing API is not available in this browser.");
+        }
+        const dirHandle = await window.showDirectoryPicker({
+          id: "pickaxebuild-worlds",
+          mode: "readwrite"
+        });
+        this.customRootHandle = dirHandle;
+        nativeFolderName = dirHandle.name || "";
+        hasNativeFolderSession = true;
+        return dirHandle;
+      },
+
+      async getRoot() {
+        if (!isPermissionGranted()) return null;
+        if (this.customRootHandle) return this.customRootHandle;
+        if (navigator.storage && navigator.storage.getDirectory) {
+          return await navigator.storage.getDirectory();
+        }
+        return null;
+      },
+
+      async getFolder(pathParts, create = true) {
+        if (window.self !== window.top && hasNativeFolderSession) {
+          await this._callParentFS("ensureFolder", { pathParts, create });
+          return null;
+        }
+        const root = await this.getRoot();
+        if (!root) return null;
+        let dir = root;
+        for (const part of pathParts) {
+          if (!part) continue;
+          dir = await dir.getDirectoryHandle(part, { create });
+        }
+        return dir;
+      },
+
+      async writeFile(pathParts, filename, content) {
+        if (!isPermissionGranted()) {
+          openPermissionModal();
+          throw new Error("File editing permission is not granted.");
+        }
+        const text = typeof content === "string" ? content : JSON.stringify(content, null, 2);
+
+        if (window.self !== window.top && hasNativeFolderSession) {
+          await this._callParentFS("writeFile", { pathParts, filename, text });
+          return;
+        }
+
+        const dir = await this.getFolder(pathParts, true);
+        if (dir) {
+          const fileHandle = await dir.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(text);
+          await writable.close();
+          return;
+        }
+        localStorage.setItem(`vfs:${pathParts.join("/")}/${filename}`, text);
+      },
+
+      async readFile(pathParts, filename) {
+        if (window.self !== window.top && hasNativeFolderSession) {
+          try {
+            return await this._callParentFS("readFile", { pathParts, filename });
+          } catch {}
+        }
+
+        try {
+          const dir = await this.getFolder(pathParts, false);
+          if (dir) {
+            const fileHandle = await dir.getFileHandle(filename);
+            const file = await fileHandle.getFile();
+            return await file.text();
+          }
+        } catch {}
+        return localStorage.getItem(`vfs:${pathParts.join("/")}/${filename}`);
+      },
+
+      async listWorlds() {
+        if (window.self !== window.top && hasNativeFolderSession) {
+          try {
+            const list = await this._callParentFS("listWorlds");
+            if (Array.isArray(list)) {
+              return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            }
+          } catch {}
+        }
+
+        const worlds = [];
+        try {
+          const worldsDir = await this.getFolder(["Worlds"], true);
+          if (worldsDir) {
+            for await (const [entryName, handle] of worldsDir.entries()) {
+              if (handle.kind === "directory") {
+                const raw = await this.readFile(["Worlds", entryName], "Manifest.json");
+                if (raw) {
+                  try { worlds.push(JSON.parse(raw)); } catch {}
+                }
+              }
+            }
+            return worlds.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          }
+        } catch {}
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("vfs:Worlds/") && key.endsWith("/Manifest.json")) {
+            try { worlds.push(JSON.parse(localStorage.getItem(key))); } catch {}
+          }
+        }
+        return worlds.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      }
+    };
+
+    // Clipboard read helper using native Clipboard API
+    window.readGameClipboard = async function() {
+      if (!isPermissionGranted()) {
+        openPermissionModal();
+        return "";
+      }
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        return await navigator.clipboard.readText();
+      }
+      return "";
+    };
+
+    // Dynamic script & image helpers
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.body.appendChild(s);
+      });
+    }
+
+    function loadScriptsFromList(paths) {
+      return Promise.all(paths.map(src => loadScript(src)));
+    }
+
+    function loadImagesFromList(paths) {
+      const loaded = {};
+      return Promise.all(paths.map(src => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.src = src;
+        img.onload = () => { loaded[src] = img; resolve(img); };
+        img.onerror = reject;
+      }))).then(() => loaded);
+    }
+
+    // ================= STAGE 1: INITIAL BOOT =================
+    async function bootMenu() {
+      try {
+        setProgress(35, "Loading PickaxeBuild styles...");
+        await document.fonts?.ready;
+
+        setProgress(70, "Reading server list...");
+        const serverData = await fetch("Multiplayer/Server_Manifest.json").then(r => r.json());
+        window.GAME_MANIFESTS.server = serverData;
+
+        window.SERVER_LIST = Array.isArray(serverData)
+          ? serverData
+          : (serverData.servers || serverData.list || []);
+
+        pickRandomSplash();
+        setProgress(100, "Ready!");
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+          document.getElementById("home-screen").classList.remove("hidden");
+          checkInitialPermissionsOnLoad();
+        }, 350);
+
+      } catch (err) {
+        console.warn("Initial boot warning:", err);
+        pickRandomSplash();
+        setProgress(100, "Ready!");
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+          document.getElementById("home-screen").classList.remove("hidden");
+          checkInitialPermissionsOnLoad();
+        }, 400);
+      }
+    }
+
+    // ================= STAGE 2: POST-WORLD ASSET LOADER =================
+    async function loadWorldAssets() {
+      if (worldAssetsLoaded) return;
+
+      setProgress(25, "Loading textures, biomes & geometry...");
+      const [textures, geometry, biomes, utils] = await Promise.all([
+        fetch("textures/manifest.json").then(r => r.json()),
+        fetch("Geomatry/manifest.json").then(r => r.json()),
+        fetch("Biomes/manifest.json").then(r => r.json()),
+        fetch("Weather-Time-Utils-Etc/manifest.json").then(r => r.json())
+      ]);
+
+      window.GAME_MANIFESTS = {
+        ...window.GAME_MANIFESTS,
+        textures,
+        geometry,
+        biomes,
+        utils
+      };
+
+      setProgress(50, "Loading world scripts & generator...");
+      const scriptFiles = [
+        ...(geometry.scripts || []),
+        ...(biomes.scripts || []),
+        ...(utils.scripts || []),
+        "Weather-Time-Utils-Etc/Generate.js"
+      ];
+      await loadScriptsFromList([...new Set(scriptFiles)]);
+
+      setProgress(70, "Loading block & biome textures...");
+      const imageFiles = [
+        ...(textures.images || [])
+      ];
+      if (imageFiles.length) {
+        window.GAME_IMAGES = await loadImagesFromList(imageFiles);
+      }
+
+      worldAssetsLoaded = true;
+    }
+
+    // ================= MENU NAVIGATION =================
+    function openPanel(panelId) {
+      document.getElementById("main-menu").classList.add("hidden");
+      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(panelId).classList.remove("hidden");
+
+      if (panelId === "panel-world-list") renderWorldList();
+      if (panelId === "panel-servers") renderServerList();
+    }
+
+    function backToMain() {
+      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("main-menu").classList.remove("hidden");
+    }
+
+    function exitToMenu() {
+      document.getElementById("hud-overlay").classList.add("hidden");
+      document.getElementById("game-container").classList.add("hidden");
+      document.getElementById("home-screen").classList.remove("hidden");
+      backToMain();
+    }
+
+    // ================= WORLD FOLDER CREATION, RENAMING & GENERATION =================
+    async function createNewWorld() {
+      if (!isPermissionGranted()) {
+        openPermissionModal();
+        return;
+      }
+
+      const name = document.getElementById("new-world-name").value.trim() || "New World";
+      const seed = document.getElementById("new-world-seed").value.trim() || Math.floor(Math.random() * 999999).toString();
+      const id = "world_" + Date.now();
+
+      const manifest = {
+        id,
+        name,
+        seed,
+        createdAt: new Date().toISOString(),
+        updatedAt: Date.now(),
+        lastPlayed: new Date().toLocaleDateString(),
+        dataPath: `Worlds/${id}/Data/`
+      };
+
+      await window.WORLD_FS.writeFile(["Worlds", id], "Manifest.json", manifest);
+      await window.WORLD_FS.getFolder(["Worlds", id, "Data"], true);
+
+      launchGame({ mode: "singleplayer", isNewWorld: true, world: manifest });
+    }
+
+    async function openRenameWorld(worldId) {
+      if (!isPermissionGranted()) {
+        openPermissionModal();
+        return;
+      }
+
+      const raw = await window.WORLD_FS.readFile(["Worlds", worldId], "Manifest.json");
+      if (!raw) return;
+      const manifest = JSON.parse(raw);
+
+      renamingWorldId = worldId;
+      const input = document.getElementById("rename-world-input");
+      input.value = manifest.name;
+      openPanel("panel-rename-world");
+      input.focus();
+      input.select();
+    }
+
+    async function confirmRenameWorld() {
+      if (!renamingWorldId) return;
+      const newName = document.getElementById("rename-world-input").value.trim();
+      if (!newName) return;
+
+      const raw = await window.WORLD_FS.readFile(["Worlds", renamingWorldId], "Manifest.json");
+      if (raw) {
+        const manifest = JSON.parse(raw);
+        manifest.name = newName;
+        manifest.updatedAt = Date.now();
+        await window.WORLD_FS.writeFile(["Worlds", renamingWorldId], "Manifest.json", manifest);
+      }
+
+      renamingWorldId = null;
+      openPanel("panel-world-list");
+    }
+
+    async function renderWorldList() {
+      const container = document.getElementById("saved-worlds-container");
+      const worlds = await window.WORLD_FS.listWorlds();
+
+      if (worlds.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">No saved worlds yet. Create one first!</div>`;
+        return;
+      }
+
+      container.innerHTML = worlds.map(w => `
+        <div class="list-item">
+          <div class="list-item-info" onclick='launchGame({ mode: "singleplayer", isNewWorld: false, world: ${JSON.stringify(w)} })'>
+            <strong>${w.name}</strong><br>
+            <small style="color:#aaa;">ID: ${w.id} • Seed: ${w.seed}</small>
+          </div>
+          <div class="list-item-actions">
+            <button class="mc-btn mc-btn-sm" onclick="openRenameWorld('${w.id}')">Rename</button>
+            <button class="mc-btn mc-btn-sm" onclick='launchGame({ mode: "singleplayer", isNewWorld: false, world: ${JSON.stringify(w)} })'>▶ Play</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderServerList() {
+      const container = document.getElementById("servers-container");
+
+      if (!Array.isArray(window.SERVER_LIST) || window.SERVER_LIST.length === 0) {
+        container.innerHTML = `<div style="text-align:center; color:#aaa; padding:20px;">No servers listed in Server_Manifest.json</div>`;
+        return;
+      }
+
+      container.innerHTML = window.SERVER_LIST.map(srv => `
+        <div class="list-item" onclick='launchGame({ mode: "multiplayer", server: ${JSON.stringify(srv)} })'>
+          <div class="list-item-info">
+            <strong>${srv.name || "LAN / Community Server"}</strong><br>
+            <small style="color:#aaa;">${srv.ip || srv.url || srv.src || "Local Network"}</small>
+          </div>
+          <span>Join →</span>
+        </div>
+      `).join("");
+    }
+
+    async function launchGame(config) {
+      if (config.mode === "singleplayer" && !isPermissionGranted()) {
+        openPermissionModal();
+        return;
+      }
+
+      document.getElementById("home-screen").classList.add("hidden");
+      loadingLogo.textContent = config.mode === "multiplayer" ? "CONNECTING TO SERVER" : "GENERATING WORLD";
+      loadingScreen.style.backgroundColor = "#2b1d12";
+      setProgress(10, "Preparing PickaxeBuild world...");
+      loadingScreen.classList.remove("hidden");
+
+      try {
+        await loadWorldAssets();
+
+        if (config.mode === "singleplayer" && config.world) {
+          const dataDirHandle = await window.WORLD_FS.getFolder(["Worlds", config.world.id, "Data"], true);
+          const worldContext = {
+            worldId: config.world.id,
+            manifest: config.world,
+            dataPath: `Worlds/${config.world.id}/Data/`,
+            dataDirHandle,
+            writeDataFile: (filename, content) =>
+              window.WORLD_FS.writeFile(["Worlds", config.world.id, "Data"], filename, content),
+            readDataFile: (filename) =>
+              window.WORLD_FS.readFile(["Worlds", config.world.id, "Data"], filename)
+          };
+
+          if (config.isNewWorld) {
+            setProgress(85, `Generating ${config.world.name}...`);
+            if (typeof window.generateWorld === "function") {
+              await window.generateWorld(worldContext);
+            } else if (typeof window.Generate === "function") {
+              await window.Generate(worldContext);
+            } else if (window.WORLD_GENERATOR && typeof window.WORLD_GENERATOR.generate === "function") {
+              await window.WORLD_GENERATOR.generate(worldContext);
+            }
+          }
+
+          config.world.lastPlayed = new Date().toLocaleDateString();
+          config.world.updatedAt = Date.now();
+          await window.WORLD_FS.writeFile(["Worlds", config.world.id], "Manifest.json", config.world);
+        } else if (config.mode === "multiplayer") {
+          setProgress(90, `Connecting to ${config.server?.name || "server"}...`);
+        }
+
+        setProgress(100, "Done!");
+        setTimeout(() => {
+          loadingScreen.classList.add("hidden");
+          document.getElementById("game-container").classList.remove("hidden");
+          document.getElementById("hud-overlay").classList.remove("hidden");
+          document.getElementById("hud-world-name").textContent =
+            config.mode === "multiplayer" ? (config.server?.name || "Server") : (config.world?.name || "World");
+
+          // Initialize Health & Hunger HUD bars
+          updateStatusBars();
+
+          console.log("Launching PickaxeBuild with config:", config);
+          // if (typeof startMinecraftWorld === "function") startMinecraftWorld(config);
+        }, 350);
+
+      } catch (err) {
+        console.error("Failed to load/generate world:", err);
+        setProgress(100, "Error loading world (check console)");
+      }
+    }
+
+    // Register Service Worker & Start Initial Menu Boot
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+    window.addEventListener("load", () => {
+      bootMenu();
+    });
+  </script>
+</body>
+</html>
