@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PickaxeBuild</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background-color: #000000; overflow: hidden; }
+    #iframe { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; display: block; }
+  </style>
+</head>
+<body>
+  <iframe 
+    id="iframe" 
+    src="Game/Minecraft.html" 
+    allow="fullscreen; pointer-lock; gamepad; autoplay; clipboard-read; clipboard-write; gyroscope; accelerometer; xr-spatial-tracking" 
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    const gameFrame = document.getElementById("iframe");
+    let rootDirHandle = null;
+
+    async function getSubFolder(pathParts, create = true) {
+      if (!rootDirHandle) throw new Error("No folder authorized.");
+      let dir = rootDirHandle;
+      for (const part of pathParts) {
+        if (!part) continue;
+        dir = await dir.getDirectoryHandle(part, { create });
+      }
+      return dir;
+    }
+
+    window.addEventListener("message", async (event) => {
+      const data = event.data;
+      if (!data || !data.type) return;
+
+      // 1. Handle Native File System RPCs from Game/Minecraft.html
+      if (data.type === "PICKAXE_FS_RPC") {
+        const { reqId, action } = data;
+        try {
+          let result = null;
+
+          if (action === "requestDirectory") {
+            if (!window.showDirectoryPicker) {
+              throw new Error("Native File Editing requires Chrome/Edge over http://localhost or https://.");
+            }
+            rootDirHandle = await window.showDirectoryPicker({
+              id: "pickaxebuild-worlds",
+              mode: "readwrite"
+            });
+            result = { folderName: rootDirHandle.name };
+          } else if (action === "ensureFolder") {
+            await getSubFolder(data.pathParts, data.create);
+            result = true;
+          } else if (action === "writeFile") {
+            const dir = await getSubFolder(data.pathParts, true);
+            const fh = await dir.getFileHandle(data.filename, { create: true });
+            const w = await fh.createWritable();
+            await w.write(data.text);
+            await w.close();
+            result = true;
+          } else if (action === "readFile") {
+            const dir = await getSubFolder(data.pathParts, false);
+            const fh = await dir.getFileHandle(data.filename);
+            const file = await fh.getFile();
+            result = await file.text();
+          } else if (action === "listWorlds") {
+            const worlds = [];
+            const worldsDir = await getSubFolder(["Worlds"], true);
+            for await (const [entryName, handle] of worldsDir.entries()) {
+              if (handle.kind === "directory") {
+                try {
+                  const wDir = await worldsDir.getDirectoryHandle(entryName);
+                  const fh = await wDir.getFileHandle("Manifest.json");
+                  const file = await fh.getFile();
+                  worlds.push(JSON.parse(await file.text()));
+                } catch {}
+              }
+            }
+            result = worlds;
+          }
+
+          gameFrame.contentWindow.postMessage({ reqId, success: true, result }, "*");
+        } catch (err) {
+          gameFrame.contentWindow.postMessage({ reqId, success: false, error: err.message }, "*");
+        }
+      }
+
+      // 2. Handle Native Virtual Reality Permission Prompt
+      if (data.type === "PICKAXE_REQUEST_NATIVE_VR") {
+        try {
+          if (!navigator.xr) throw new Error("WebXR not supported.");
+          const session = await navigator.xr.requestSession("immersive-vr", {
+            optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"]
+          });
+          gameFrame.contentWindow.postMessage({ type: "PICKAXE_NATIVE_VR_RESULT", granted: true }, "*");
+        } catch (err) {
+          gameFrame.contentWindow.postMessage({ type: "PICKAXE_NATIVE_VR_RESULT", granted: false, error: err.message }, "*");
+        }
+      }
+    });
+  </script>
+</body>
+</html>
